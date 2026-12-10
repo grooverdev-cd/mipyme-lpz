@@ -1,0 +1,26 @@
+@startuml
+left to right direction
+actor "Encargado de Almacén" as EA
+actor "Gerente" as G
+rectangle "ReponerHoy" {
+usecase "Registrar producto" as CU1
+usecase "Registrar entrada" as CU2
+usecase "Registrar salida" as CU3
+usecase "Validar saldo" as CU4
+usecase "Consultar existencia" as CU5
+usecase "Configurar mínimo" as CU6
+usecase "Consultar alertas" as CU7
+usecase "Ver panel y resumen" as CU8
+}
+EA --> CU1
+EA --> CU2
+EA --> CU3
+EA --> CU5
+EA --> CU6
+EA --> CU7
+EA --> CU8
+G --> CU8
+CU3 ..> CU4 : <<include>>
+CU7 ..> CU5 : <<include>>
+CU8 ..> CU7 : <<include>>
+@enduml

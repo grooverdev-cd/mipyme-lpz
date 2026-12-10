@@ -1,0 +1,18 @@
+@startuml
+|Encargado|
+start
+:Abre el panel de reposición;
+|Sistema|
+:Calcula existencias (v_existencia);
+:Genera alertas y brechas (v_alertas);
+|Encargado|
+if (¿Hay productos en alerta?) then (sí)
+:Decide qué y cuánto reponer según brecha;
+:Registra ENTRADA al recibir mercadería;
+else (no)
+:Continúa la operación;
+endif
+|Sistema|
+:Recalcula saldos y actualiza el panel;
+stop
+@enduml

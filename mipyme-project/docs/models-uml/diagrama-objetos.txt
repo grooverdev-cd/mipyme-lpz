@@ -1,0 +1,27 @@
+@startuml
+object "p1 : Producto" as p1 {
+nombre = "Café molido 500g"
+stockMinimo = 10
+}
+object "m1 : Movimiento" as m1 {
+tipo = ENTRADA
+cantidad = 10
+}
+object "m2 : Movimiento" as m2 {
+tipo = SALIDA
+cantidad = 3
+}
+object "p2 : Producto" as p2 {
+nombre = "Azúcar 1kg"
+stockMinimo = 5
+}
+object "p3 : Producto" as p3 {
+nombre = "Aceite 1L"
+stockMinimo = null
+}
+p1 -- m1
+p1 -- m2
+note bottom of p1 : existencia derivada = 10 - 3 = 7
+note bottom of p2 : 5 = mínimo, sin alerta (RN-04)
+note bottom of p3 : mínimo null, sin alerta (RN-05)
+@enduml

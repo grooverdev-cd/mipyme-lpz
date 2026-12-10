@@ -1,0 +1,26 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+class Producto {
+- id : Long
+- nombre : String
+- unidad : String
+- stockMinimo : Integer [0..1]
+}
+class Movimiento {
+- id : Long
+- tipo : TipoMovimiento
+- cantidad : Integer
+- fecha : Date
+}
+enum TipoMovimiento {
+ENTRADA
+SALIDA
+}
+Producto "1" *-- "1..*" Movimiento : registra >
+Movimiento ..> TipoMovimiento : <<use>>
+note bottom of Producto
+La existencia NO es un atributo:
+se deriva de los movimientos (RN-01)
+end note
+@enduml

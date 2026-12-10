@@ -1,0 +1,17 @@
+@startuml
+actor "Encargado" as E
+participant "UI" as UI
+participant "ServicioMovimientos" as S
+database "BD" as BD
+E -> UI : registrar SALIDA (producto, cantidad)
+UI -> S : POST /movimientos
+S -> BD : bloquear producto (FOR UPDATE)
+S -> BD : calcular saldo desde movimientos
+alt saldo >= cantidad
+S -> BD : INSERT movimiento (SALIDA)
+S --> UI : 201 Created + nuevo saldo
+else saldo < cantidad
+S -> BD : ROLLBACK
+S --> UI : 409 problem+json "stock insuficiente"
+end
+@enduml

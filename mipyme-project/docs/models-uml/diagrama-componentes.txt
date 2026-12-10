@@ -1,0 +1,15 @@
+@startuml
+component "SPA (frontend)" as UI
+component "API ReponerHoy" as API {
+component "Catálogo y Existencias" as CE
+component "Movimientos" as MV
+component "Alertas y Resumen (DSS)" as DS
+}
+database "PostgreSQL" as BD
+interface "REST/JSON" as REST
+API - REST
+UI ..> REST : <<use>>
+MV ..> CE : <<use>>
+DS ..> CE : <<use>>
+API --> BD : SQL / vistas
+@enduml

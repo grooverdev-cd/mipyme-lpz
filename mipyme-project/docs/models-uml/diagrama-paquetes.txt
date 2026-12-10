@@ -1,0 +1,79 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam ArrowColor #37474F
+skinparam package {
+  BorderColor #37474F
+  FontColor #263238
+}
+
+title SIS-0321 · Proyecto de Módulo «ReponerHoy»\nDiagrama de paquetes — Arquitectura Limpia (Clean Architecture)
+
+package "Domain\n(Entidades · Núcleo)" <<Domain>> #E8F5E9 {
+  class "Producto" as Prod
+  class "Movimiento" as Mov
+  enum "TipoMovimiento" as Tipo
+  class "Reglas de negocio\nRN-01 … RN-05" as RN
+}
+
+package "Application\n(Casos de uso)" <<Application>> #E3F2FD {
+  class "RegistrarMovimiento" as UC1
+  class "ConsultarExistencia" as UC2
+  class "ConsultarAlertas" as UC3
+  interface "IRepositorioMovimientos" as IRep
+  interface "IUnidadDeTrabajo" as IUoW
+}
+
+package "Infrastructure\n(Detalles externos)" <<Infrastructure>> #FFF8E1 {
+  package "Persistencia" {
+    class "RepositorioMovimientos\nNpgsql · PostgreSQL 18" as Rep
+    class "UnidadDeTrabajo" as UoW
+    class "Vistas SQL\nv_existencia · v_alertas" as Vistas
+  }
+}
+
+package "Api · Presentación\n(ASP.NET Core · .NET 10 LTS)" <<Api>> #F3E5F5 {
+  class "Endpoints\nMinimal API" as EP
+  class "DTOs" as DTO
+  class "ProblemDetails\nRFC 7807 / 9457" as PD
+  class "compose.yaml\nDockerfile · secrets" as Ops
+}
+
+Api ..> Application : <<use>>
+Api ..> Domain : <<use>>
+Infrastructure ..> Application : <<use>>\nimplementa puertos
+Infrastructure ..> Domain : <<use>>
+Application ..> Domain : <<use>>
+
+Prod ..> Tipo : <<use>>
+Mov ..> Tipo : <<use>>
+RN ..> Prod : <<use>>
+RN ..> Mov : <<use>>
+
+UC1 ..> IRep : <<use>>
+UC1 ..> IUoW : <<use>>
+Rep ..|> IRep
+UoW ..|> IUoW
+Rep ..> Vistas : <<use>>
+
+note bottom of Domain
+  **Regla de dependencia (Clean Architecture):**
+  las flechas apuntan SIEMPRE hacia adentro.
+  Domain no conoce Application, Infrastructure ni Api.
+  RN-01: la existencia se deriva de los movimientos;
+  no es un atributo almacenado.
+end note
+
+note bottom of Infrastructure
+  Npgsql, EF Core y PostgreSQL son detalles intercambiables:
+  implementan los puertos (interfaces) de Application.
+  Cambiar de motor o de ORM no toca el núcleo.
+end note
+
+note bottom of Api
+  Capa más externa: traduce HTTP ↔ casos de uso.
+  Rechazo RN-02 → 409 application/problem+json.
+  Empaquetado: compose.yaml (db + api + web).
+end note
+@enduml

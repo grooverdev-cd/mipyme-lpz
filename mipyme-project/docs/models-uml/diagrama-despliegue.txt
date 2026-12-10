@@ -1,0 +1,62 @@
+@startuml
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam ArrowColor #37474F
+skinparam node {
+  BorderColor #37474F
+  BackgroundColor #FAFAFA
+  FontColor #263238
+}
+
+title SIS-0321 · Proyecto de Módulo «ReponerHoy»\nDiagrama de despliegue — .NET 10 LTS + PostgreSQL 18.7 (Docker Compose)
+
+node "PC del encargado\n(navegador)" as PC {
+  artifact "SPA\nAngular / React" as SPA
+}
+
+node "Host Debian GNU/Linux\nDocker Engine · red «backend» (internal: true)" as HOST {
+
+  node "Contenedor «web»\nnginx unprivileged · :18080" as WEB {
+    artifact "dist/ (SPA compilada)\nproxy /api → api:8080" as DIST
+  }
+
+  node "Contenedor «api»\nmcr.microsoft.com/dotnet/aspnet:10.0\nusuario no-root «app» · :8080" as API {
+    artifact ".NET 10 LTS (runtime)\nReponerHoy.Api.dll" as DLL
+    artifact "appsettings.Production.json" as CFG
+  }
+
+  node "Contenedor «db»\npostgres:18.7-trixie · :5432" as DB {
+    artifact "PostgreSQL 18.7\nBD «reponerhoy»" as PG
+    database "pgdata (volumen)" as VOL
+    artifact "01_schema · 02_seed\n03/04_vistas (initdb.d)" as INIT
+  }
+}
+
+SPA --> DIST : HTTPS/HTTP\n127.0.0.1:18080
+DIST --> DLL : REST/JSON\napi:8080 (red interna)
+DLL --> PG : Npgsql/TCP\ndb:5432 (red interna)
+PG --> VOL : persistencia
+INIT --> PG : solo 1.er arranque\n(volumen vacío)
+
+note right of API
+  **Secrets:** /run/secrets/db_password (solo lectura).
+  El archivo vive fuera de Git (.gitignore).
+  La cadena de conexión se arma en Program.cs;
+  nunca se escribe en appsettings ni en la imagen.
+  Healthcheck: /healthz (AddNpgsql).
+end note
+
+note right of DB
+  El puerto 5432 **no se publica** al host:
+  solo la API lo alcanza por la red interna.
+  Reinicio al dataset dorado:
+  docker compose down -v && docker compose up -d
+end note
+
+note bottom of HOST
+  Publicación solo en loopback (127.0.0.1).
+  Red internal: true → los contenedores no salen a internet.
+  Imagen multi-stage: sdk:10.0 (build) → aspnet:10.0 (runtime).
+  Arranque: docker compose up -d --build
+end note
+@enduml

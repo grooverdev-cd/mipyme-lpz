@@ -1,0 +1,13 @@
+@startuml
+[*] --> SinUmbral : crear producto
+state SinUmbral : mínimo = null (RN-05)
+state EnNivel : existencia >= mínimo
+state BajoMinimo : existencia < mínimo (RN-04)
+SinUmbral --> EnNivel : configurarMinimo [existencia >= minimo]
+SinUmbral --> BajoMinimo : configurarMinimo [existencia < minimo]
+EnNivel --> BajoMinimo : salidaRegistrada [existencia < minimo]
+BajoMinimo --> EnNivel : entradaRegistrada [existencia >= minimo]
+EnNivel --> EnNivel : entradaRegistrada
+BajoMinimo --> BajoMinimo : salidaRegistrada [existencia < minimo]
+note right of EnNivel : La igualdad permanece aquí:\nno genera alerta (RN-04)
+@enduml
