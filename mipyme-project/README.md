@@ -101,14 +101,14 @@ Expone la funcionalidad por HTTP y compone las capas.
 | GET / | Información del proyecto y rutas disponibles |
 | GET /salud | Estado y versión real de PostgreSQL |
 | GET /productos | Productos con mínimo, existencia y brecha |
-| GET /productos/1/existencia | Existencia de un producto |
+| GET /productos/01a22ee6-b000-7001-8000-000000000001/existencia | Existencia de un producto |
 | POST /movimientos | Registra entrada o salida y devuelve el saldo resultante |
-| PATCH /productos/1/minimo | Actualiza el mínimo con el JSON `{"minimo":7}` |
+| PATCH /productos/01a22ee6-b000-7002-8000-000000000003/minimo | Actualiza el mínimo con el JSON `{"minimo":7}` |
 | GET /alertas-reposicion | Cantidad y detalle de productos bajo mínimo |
 
 ### 4.5. `database` — Esquema y datos de ejemplo
 
-`database/001-inventario.sql` crea las tablas `productos` y `movimientos` con sus restricciones, el índice `ix_movimientos_producto` y la semilla inicial (Arroz, Aceite y Harina con sus saldos de entrada). Se ejecuta al inicializar un volumen nuevo; una modificación posterior del esquema requiere una migración.
+`database/001-inventario-v2.sql` crea las tablas `productos` y `movimientos` con sus restricciones, el índice `ix_movimientos_producto` y la semilla inicial (Arroz, Aceite y Harina con sus saldos de entrada). Se ejecuta al inicializar un volumen nuevo; una modificación posterior del esquema requiere una migración.
 
 ### 4.6. `compose.yaml`, `Dockerfile` y `docs`
 
