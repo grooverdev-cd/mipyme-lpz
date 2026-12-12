@@ -1,21 +1,22 @@
 @startuml
 skinparam classAttributeIconSize 0
 hide empty members
+
+class UUID <<DataType>>
+
 class Producto {
-- id : Long
-- nombre : String
-- unidad : String
-- stockMinimo : Integer [0..1]
+  - id : UUID {id}
+  - nombre : String
+  - stockMinimo : Integer [0..1]
 }
-class Movimiento {
-- id : Long
-- tipo : TipoMovimiento
-- cantidad : Integer
-- fecha : Date
-}
+
+note bottom of UUID
+  <<DataType>>: tipo de valor, sin identidad propia.
+  v7 es politica de generacion, no un tipo distinto.
+end note
 enum TipoMovimiento {
-ENTRADA
-SALIDA
+	ENTRADA
+	SALIDA
 }
 Producto "1" *-- "1..*" Movimiento : registra >
 Movimiento ..> TipoMovimiento : <<use>>
